@@ -1,67 +1,69 @@
-Here is the updated **Wiki Home** page in Markdown. I have organized it to clearly distinguish between the **Current Version (v1.2.8+)** and the **Legacy Versions (Pre-1.2.8)** to avoid confusion for new users.
+<h1>Welcome to the Crow / AAP Alarm System Integration Wiki</h1>
 
-```markdown
-# Welcome to the Crow / AAP Alarm System Integration Wiki
+<p>This is the official documentation for the <strong>Home Assistant Crow / AAP IP Module Integration</strong>.</p>
 
-This is the official documentation for the **Home Assistant Crow / AAP IP Module Integration**.
+<p>This integration allows you to connect <strong>Crow Runner 8/16</strong>, <strong>Arrowhead Alarm Products (AAP)</strong>, and compatible alarm systems directly to Home Assistant using the <strong>IP Module (ESIM/TCP)</strong>.</p>
 
-This integration allows you to connect **Crow Runner 8/16**, **Arrowhead Alarm Products (AAP)**, and compatible alarm systems directly to Home Assistant using the **IP Module (ESIM/TCP)**.
+<hr>
 
----
+<h2>🚀 Current Version (v1.2.8 and higher)</h2>
+<p><em>Recommended for all new installations.</em></p>
 
-## 🚀 Current Version (v1.2.8 and higher)
-*Recommended for all new installations.*
+<p>This version features a <strong>Monolithic Local Controller</strong> architecture. It does <strong>not</strong> require external Python libraries (removes dependency on <code>pycrowipmodule</code>) and features improved connection stability, keypad emulation, and local push updates.</p>
 
-This version features a **Monolithic Local Controller** architecture. It does **not** require external Python libraries (removes dependency on `pycrowipmodule`) and features improved connection stability, keypad emulation, and local push updates.
+<h3>🔹 <a href="https://github.com/acdcnow/Crow-AAP-Alarm-System-for-Home-Assistant/wiki/Developer-Documentation:-Crow-AAP-IP-Module-Integration-Version-1.2.8-and-higher">Developer Documentation (v1.2.8+)</a></h3>
+<p><strong>For Users & Integrators.</strong></p>
+<ul>
+  <li><strong>Installation & Setup:</strong> How to install the custom component.</li>
+  <li><strong>Configuration Flow:</strong> Step-by-step guide to the UI wizard (Areas, Zones, Relays).</li>
+  <li><strong>Entity Overview:</strong> Explanation of the Alarm Panel, Binary Sensors, and Switches.</li>
+  <li><strong>Troubleshooting:</strong> Common issues and log interpretation.</li>
+</ul>
 
-### 🔹 [Developer Documentation (v1.2.8+)](https://github.com/acdcnow/Crow-AAP-Alarm-System-for-Home-Assistant/wiki/Developer-Documentation:-Crow-AAP-IP-Module-Integration-Version-1.2.8-and-higher)
-**For Users & Integrators.**
-* **Installation & Setup:** How to install the custom component.
-* **Configuration Flow:** Step-by-step guide to the UI wizard (Areas, Zones, Relays).
-* **Entity Overview:** Explanation of the Alarm Panel, Binary Sensors, and Switches.
-* **Troubleshooting:** Common issues and log interpretation.
+<h3>🔹 <a href="https://github.com/acdcnow/Crow-AAP-Alarm-System-for-Home-Assistant/wiki/Technical-Design-Document:-Crow-AAP-IP-Module-Integration-for-Version-1.2.8-and-higher">Technical Design Document (v1.2.8+)</a></h3>
+<p><strong>For Developers & Contributors.</strong></p>
+<ul>
+  <li><strong>Architecture:</strong> Deep dive into the <code>CrowIPAlarmPanel</code> class and TCP Direct Socket logic.</li>
+  <li><strong>Protocol Specification:</strong> Detailed reference of the ASCII protocol handling (e.g., <code>ZO</code>, <code>ZC</code>, <code>AR</code>, <code>EX</code>).</li>
+  <li><strong>State Management:</strong> How the internal state machine handles data flow.</li>
+  <li><strong>Code Structure:</strong> File breakdown (<code>crow_service.py</code>, <code>__init__.py</code>, etc.).</li>
+</ul>
 
-### 🔹 [Technical Design Document (v1.2.8+)](https://github.com/acdcnow/Crow-AAP-Alarm-System-for-Home-Assistant/wiki/Technical-Design-Document:-Crow-AAP-IP-Module-Integration-for-Version-1.2.8-and-higher)
-**For Developers & Contributors.**
-* **Architecture:** Deep dive into the `CrowIPAlarmPanel` class and TCP Direct Socket logic.
-* **Protocol Specification:** Detailed reference of the ASCII protocol handling (e.g., `ZO`, `ZC`, `AR`, `EX`).
-* **State Management:** How the internal state machine handles data flow.
-* **Code Structure:** File breakdown (`crow_service.py`, `__init__.py`, etc.).
+<hr>
 
----
+<h2>🏛️ Legacy Versions (Pre-1.2.8)</h2>
+<p><em>For users running older releases relying on external dependencies.</em></p>
 
-## 🏛️ Legacy Versions (Pre-1.2.8)
-*For users running older releases relying on external dependencies.*
+<p>These versions rely on the external <code>pycrowipmodule</code> library. Documentation is preserved here for historical reference and for users who have not yet upgraded.</p>
 
-These versions rely on the external `pycrowipmodule` library. Documentation is preserved here for historical reference and for users who have not yet upgraded.
+<h3>🔸 <a href="https://github.com/acdcnow/Crow-AAP-Alarm-System-for-Home-Assistant/wiki/Developer-&-Technical-Reference-Guide">Developer & Technical Reference Guide (Legacy)</a></h3>
+<ul>
+  <li>Original reference guide for older integration structures.</li>
+</ul>
 
-### 🔸 [Developer & Technical Reference Guide (Legacy)](https://github.com/acdcnow/Crow-AAP-Alarm-System-for-Home-Assistant/wiki/Developer-&-Technical-Reference-Guide)
-* Original reference guide for older integration structures.
+<h3>🔸 <a href="https://github.com/acdcnow/Crow-AAP-Alarm-System-for-Home-Assistant/wiki/Technical-Design-Document:-Crow-AAP-IP-Module-Integration">Technical Design Document (Legacy)</a></h3>
+<ul>
+  <li>Architecture and design notes for the dependency-based implementation.</li>
+</ul>
 
-### 🔸 [Technical Design Document (Legacy)](https://github.com/acdcnow/Crow-AAP-Alarm-System-for-Home-Assistant/wiki/Technical-Design-Document:-Crow-AAP-IP-Module-Integration)
-* Architecture and design notes for the dependency-based implementation.
+<hr>
 
----
+<h2>⚡ Quick Start (Current Version)</h2>
+<ol>
+  <li><strong>Install:</strong> Copy the <code>custom_components/crowipmodule</code> folder to your Home Assistant <code>config</code> directory (or use HACS).</li>
+  <li><strong>Restart:</strong> Restart Home Assistant.</li>
+  <li><strong>Add Integration:</strong> Go to <strong>Settings &gt; Devices & Services &gt; Add Integration</strong> and search for <strong>Crow IP Module</strong>.</li>
+  <li><strong>Configure:</strong> Follow the wizard to define your Areas, Output Names, Zone Count, and Zone Types.</li>
+  <li><strong>Connect:</strong> Enter the IP Address and Port (default <code>5002</code>) of your Alarm IP Module.</li>
+</ol>
 
-## ⚡ Quick Start (Current Version)
+<hr>
 
-1.  **Install:** Copy the `custom_components/crowipmodule` folder to your Home Assistant `config` directory (or use HACS).
-2.  **Restart:** Restart Home Assistant.
-3.  **Add Integration:** Go to **Settings > Devices & Services > Add Integration** and search for **Crow IP Module**.
-4.  **Configure:** Follow the wizard to define your Areas, Output Names, Zone Count, and Zone Types.
-5.  **Connect:** Enter the IP Address and Port (default `5002`) of your Alarm IP Module.
+<h3>📦 Supported Hardware</h3>
+<ul>
+  <li>Crow Runner 8</li>
+  <li>Crow Runner 16</li>
+  <li>Arrowhead Alarm Products (AAP) ESIM/IP Module</li>
+</ul>
 
----
-
-### 📦 Supported Hardware
-* Crow Runner 8
-* Crow Runner 16
-* Arrowhead Alarm Products (AAP) ESIM/IP Module
-
-*Project maintained by [acdcnow](https://github.com/acdcnow).*
-
-```
-
-### Next Step
-
-Would you like me to update the **Readme.md** file for your repository to match this new structure as well?
+<p><em>Project maintained by <a href="https://github.com/acdcnow">acdcnow</a>.</em></p>
