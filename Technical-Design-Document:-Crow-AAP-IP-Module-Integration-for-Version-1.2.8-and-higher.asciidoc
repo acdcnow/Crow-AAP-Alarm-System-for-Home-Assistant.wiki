@@ -1,0 +1,198 @@
+# Technical Design Document: Crow AAP IP Module Integration
+
+**Version:** 1.2.8
+
+**Status:** Stable / Released
+
+**Framework:** Home Assistant Custom Component
+
+---
+
+## 1. Introduction
+
+### 1.1 Purpose
+
+The **Crow AAP IP Module Integration** serves as a bridge between Home Assistant and Crow Runner / AAP alarm systems equipped with an IP-150 module. It enables local, cloud-free monitoring and control via a persistent TCP/IP socket connection.
+
+### 1.2 Scope (v1.2.8)
+
+This release focuses on architectural independence, enhanced observability, and user configurability. It removes external dependencies by embedding the driver library and introduces granular diagnostic entities for system health monitoring.
+
+### 1.3 Key Features
+
+* **Native Driver:** Embedded `pycrowipmodule` library (v0.32).
+* **Live Reload:** Configuration changes apply immediately without restarting HA.
+* **Granular Sensors:** Zones split into Status, Tamper, and Bypass entities.
+* **Dynamic Config:** User-definable limits for Zones (1-16) and Outputs (1-8).
+* **Localization:** Full i18n support for EN, DE, FR, IT, ES.
+
+---
+
+## 2. System Architecture
+
+The integration follows the standard Home Assistant "Hub" pattern but employs a custom **Path Injection** strategy to support the embedded legacy library.
+
+### 2.1 High-Level Diagram
+
+```mermaid
+graph TD
+    User[User / UI] -->|Configures| HA[Home Assistant Core]
+    HA -->|Init| Entry[__init__.py]
+    Entry -->|Injects Path| SysPath[Python sys.path]
+    Entry -->|Imports| Lib[pycrowipmodule (Local)]
+    Lib -->|TCP Socket| HW[Crow IP Module Hardware]
+    
+    subgraph "Event Loop Bridge"
+        Lib -- "Callback (Thread)" --> Dispatcher[async_dispatcher_send]
+        Dispatcher -- "Signal" --> Entities[HA Entities]
+    end
+
+```
+
+### 2.2 Component Interaction
+
+1. **Configuration:** managed via `config_flow.py`, storing settings in `.storage/core.config_entries`.
+2. **Lifecycle:** `__init__.py` manages the setup, platform forwarding, and teardown.
+3. **Communication:** The embedded `pycrowipmodule` runs in a separate thread, maintaining the blocking TCP socket.
+4. **State Propagation:** Updates from the hardware trigger callbacks, which are marshaled onto the Home Assistant event loop via `hass.loop.call_soon_threadsafe`.
+
+---
+
+## 3. Directory Structure
+
+The project structure is flattened to support the embedded library strategy.
+
+```text
+custom_components/crowipmodule/
+├── __init__.py              # Entry point, Path Injection, Signal Dispatching
+├── manifest.json            # Metadata (No 'requirements' tag)
+├── const.py                 # Constants, Firmware Profiles, Defaults
+├── config_flow.py           # UI Logic for Setup & Options
+├── strings.json             # Translation Keys (EN base)
+├── translations/            # JSON files for DE, ES, FR, IT
+│
+├── platforms/               # (Conceptual grouping)
+│   ├── alarm_control_panel.py 
+│   ├── binary_sensor.py     
+│   ├── sensor.py            
+│   └── switch.py           
+│
+└── pycrowipmodule/          # EMBEDDED LIBRARY
+    ├── __init__.py
+    ├── alarm_panel.py       # Main Controller Class
+    ├── crow_base_client.py  # Asyncio Protocol & TCP Logic
+    └── ...
+
+```
+
+---
+
+## 4. Core Components Design
+
+### 4.1 Initialization (`__init__.py`)
+
+The `async_setup_entry` function performs critical orchestration:
+
+1. **Library Injection:** Executes `sys.path.append` to make `pycrowipmodule` importable.
+2. **Controller Instantiation:** Creates the `CrowIPAlarmPanel` object.
+3. **Signal Registration:** Maps library callbacks to HA Signals (`crowipmodule.zones_updated`, etc.).
+4. **Socket Safety:** Implements a 2.0s wait before connection to ensure socket cleanup from previous sessions (vital for Reloads).
+5. **Thread Management:** Launches the controller in `hass.async_add_executor_job`.
+
+### 4.2 Configuration Flow (`config_flow.py`)
+
+Implements both `ConfigFlow` (initial setup) and `OptionsFlow` (re-configuration).
+
+* **Firmware Profile Strategy:**
+* Since the hardware protocol version cannot be queried reliably, it is injected via config.
+* `FIRMWARE_PROFILES` map a user-friendly name (e.g., "Ver 2.10...") to a specific Build Date string.
+
+
+* **Dynamic Schema:**
+* Uses `vol.Schema` to dynamically generate fields based on user input (e.g., hiding unused zones).
+
+
+
+### 4.3 Constants (`const.py`)
+
+Centralizes all hardcoded strings, defaults, and firmware profiles.
+
+* **Critical:** Contains `DEFAULT_FW_DATE` to prevent import errors in entity classes.
+
+---
+
+## 5. Platform Implementation
+
+### 5.1 Binary Sensors (`binary_sensor.py`)
+
+This platform implements a **One-to-Many** mapping strategy. A single physical zone generates three distinct HA entities:
+
+| Entity Type | Device Class | Category | Purpose |
+| --- | --- | --- | --- |
+| **Main** | `window` / `door` | `None` | Primary open/close state. |
+| **Tamper** | `tamper` | `DIAGNOSTIC` | Alerts if the sensor case is opened. |
+| **Bypass** | `safety` | `DIAGNOSTIC` | Indicates if the zone is bypassed. |
+
+**Logic:**
+The code iterates through the `sorted_zone_ids` three times, creating blocks of entities to ensure they appear grouped in the UI entity list.
+
+### 5.2 Alarm Control Panel (`alarm_control_panel.py`)
+
+* **Features:** Supports `ARM_HOME`, `ARM_AWAY`, and `TRIGGER` (Panic).
+* **Code Handling:** Supports both HA-stored codes and on-the-fly user entry codes.
+* **State Mapping:** Converts bitmask flags (e.g., `stay_armed`, `exit_delay`) into standard `AlarmControlPanelState` enums.
+
+### 5.3 Switches (`switch.py`)
+
+* **Purpose:** Controls the PGM/Relay outputs on the board.
+* **Optimistic UI:** State is updated only upon confirmation from the hardware callback.
+
+---
+
+## 6. Data Flow & Event Handling
+
+The system operates on an **Asynchronous Push Model**.
+
+1. **Ingress:** `crow_base_client.py` reads raw bytes from TCP (e.g., `ZO1\r\n`).
+2. **Regex Parsing:** Data is matched against patterns in `crow_defs.py`.
+3. **State Mutation:** Internal state dictionaries (`_zoneState`) are updated.
+4. **Library Callback:** The library invokes the injected callback function.
+5. **Thread Bridge:** `__init__.py` receives the callback and bridges to the Async loop:
+```python
+hass.loop.call_soon_threadsafe(async_dispatcher_send, hass, SIGNAL_ZONE_UPDATE, data)
+
+```
+
+
+6. **Entity Update:** Entities subscribed to the signal refresh their state.
+
+---
+
+## 7. Internationalization (i18n)
+
+Translations are handled via the `translations/` directory.
+
+* **Requirement:** The keys in `translations/xx.json` must exactly match the schema defined in `strings.json`.
+* **Coverage:**
+* Config Flow titles and descriptions.
+* Data fields for all 16 Zones and 8 Outputs.
+* Error messages (`cannot_connect`, `unknown`).
+
+
+
+---
+
+## 8. Security & Reliability
+
+### 8.1 Thread Safety
+
+The underlying library is not async-native. All interactions between Home Assistant (Async) and the Library (Sync/Threaded) are strictly marshaled using `call_soon_threadsafe` or `async_add_executor_job`.
+
+### 8.2 Error Handling
+
+* **Connection Loss:** The library attempts auto-reconnection. The integration logs warnings but keeps entities available (unavailable state).
+* **Invalid Config:** `config_flow` validates Host/Port reachability before creation.
+
+### 8.3 Firmware Spoofing
+
+To ensure a consistent device presentation in the HA Registry, firmware version and build date are injected into every entity's `device_info` property. This groups disparate entities (Sensors, Panels, Switches) under a single Device entry.
