@@ -77,9 +77,9 @@ the 2026.9 API migration, the extra `sensor`/`button` platforms, diagnostics, or
 
 The documentation for this generation is preserved unchanged in the archive:
 
-* [Developer Documentation (v1.2.8+)](Developer-Documentation:-Crow-AAP-IP-Module-Integration-Version-1.2.8-and-higher)
+* [Developer Documentation (v1.2.8+)](Developer-Documentation%3A-Crow-AAP-IP-Module-Integration-Version-1.2.8-and-higher)
   — installation, the UI configuration wizard, entities, troubleshooting.
-* [Technical Design Document (v1.2.8+)](Technical-Design-Document:-Crow-AAP-IP-Module-Integration-for-Version-1.2.8-and-higher)
+* [Technical Design Document (v1.2.8+)](Technical-Design-Document%3A-Crow-AAP-IP-Module-Integration-for-Version-1.2.8-and-higher)
   — architecture, protocol handling, state machine, file breakdown.
 
 ---
@@ -94,9 +94,9 @@ developed.
 | Page | Describes |
 |---|---|
 | [Developer & Technical Reference Guide](Developer-&-Technical-Reference-Guide) | The original dependency-based implementation (pre-1.2.8) |
-| [Technical Design Document](Technical-Design-Document:-Crow-AAP-IP-Module-Integration) | Architecture for the `pycrowipmodule`-based releases |
-| [Developer Documentation (v1.2.8+)](Developer-Documentation:-Crow-AAP-IP-Module-Integration-Version-1.2.8-and-higher) | User guide for the stable 2.0.0 generation |
-| [Technical Design Document (v1.2.8+)](Technical-Design-Document:-Crow-AAP-IP-Module-Integration-for-Version-1.2.8-and-higher) | Design for the stable 2.0.0 generation |
+| [Technical Design Document](Technical-Design-Document%3A-Crow-AAP-IP-Module-Integration) | Architecture for the `pycrowipmodule`-based releases |
+| [Developer Documentation (v1.2.8+)](Developer-Documentation%3A-Crow-AAP-IP-Module-Integration-Version-1.2.8-and-higher) | User guide for the stable 2.0.0 generation |
+| [Technical Design Document (v1.2.8+)](Technical-Design-Document%3A-Crow-AAP-IP-Module-Integration-for-Version-1.2.8-and-higher) | Design for the stable 2.0.0 generation |
 | [Archived Home Landing Page](Archived-Home-Landing-Page) | The previous version of this page |
 
 ---

@@ -22,9 +22,9 @@ these pages would strand them. Instead they are frozen and labelled, and the
 | Page | Describes | Applies to | Status |
 |---|---|---|---|
 | [Developer & Technical Reference Guide](Developer-&-Technical-Reference-Guide) | Line-by-line walkthrough of the original **dependency-based** implementation — `pycrowipmodule` from PyPI as a declared requirement, and the signal/dispatcher bridge | **pre-1.2.8** | 🗄️ Archived |
-| [Technical Design Document](Technical-Design-Document:-Crow-AAP-IP-Module-Integration) | Architecture and design notes for the same dependency-based generation | **pre-1.2.8** | 🗄️ Archived |
-| [Developer Documentation (v1.2.8+)](Developer-Documentation:-Crow-AAP-IP-Module-Integration-Version-1.2.8-and-higher) | User and integrator guide for the first **monolithic local controller** generation: installation, the UI configuration wizard, entity overview, troubleshooting | **1.2.8 – 2.0.0** | 🗄️ Archived (matches stable `2.0.0`) |
-| [Technical Design Document (v1.2.8+)](Technical-Design-Document:-Crow-AAP-IP-Module-Integration-for-Version-1.2.8-and-higher) | Architecture, protocol handling, state machine and file breakdown for the monolithic generation | **1.2.8 – 2.0.0** | 🗄️ Archived (matches stable `2.0.0`) |
+| [Technical Design Document](Technical-Design-Document%3A-Crow-AAP-IP-Module-Integration) | Architecture and design notes for the same dependency-based generation | **pre-1.2.8** | 🗄️ Archived |
+| [Developer Documentation (v1.2.8+)](Developer-Documentation%3A-Crow-AAP-IP-Module-Integration-Version-1.2.8-and-higher) | User and integrator guide for the first **monolithic local controller** generation: installation, the UI configuration wizard, entity overview, troubleshooting | **1.2.8 – 2.0.0** | 🗄️ Archived (matches stable `2.0.0`) |
+| [Technical Design Document (v1.2.8+)](Technical-Design-Document%3A-Crow-AAP-IP-Module-Integration-for-Version-1.2.8-and-higher) | Architecture, protocol handling, state machine and file breakdown for the monolithic generation | **1.2.8 – 2.0.0** | 🗄️ Archived (matches stable `2.0.0`) |
 | [Archived Home Landing Page](Archived-Home-Landing-Page) | The previous landing page, with its two-track (v1.2.8+ / legacy) layout | — | 🗄️ Archived |
 
 ---
