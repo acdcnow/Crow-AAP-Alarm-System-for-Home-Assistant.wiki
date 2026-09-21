@@ -1,6 +1,6 @@
 # Workflows and Diagrams
 
-**Applies to:** branch `HA2026_09_dev`, version `2.1.0-beta.1`
+**Applies to:** branch `HA2026_09_dev`, version `2.1.0-beta.2`
 
 Every diagram is **Mermaid**, so it renders natively here, on GitHub, and in any Mermaid-capable
 viewer.

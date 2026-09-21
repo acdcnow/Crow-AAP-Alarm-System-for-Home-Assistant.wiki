@@ -14,7 +14,7 @@ matching track.
 
 | Channel | Version | Home Assistant | Documentation |
 |---|---|---|---|
-| 🧪 **Pre-release** | `2.1.0-beta.1` | **2026.9.3+** | **[HA 2026.09 Development Branch](HA-2026.09-Development-Branch)** |
+| 🧪 **Pre-release** | `2.1.0-beta.2` | **2026.9.3+** | **[HA 2026.09 Development Branch](HA-2026.09-Development-Branch)** |
 | ✅ **Stable** | `2.0.0` | 2025.12 – 2026.8 | Former *"v1.2.8 and higher"* docs — see [Archived Documentation](Archived-Documentation) |
 | 🗄️ **Legacy** | pre-`1.2.8` | older | [Archived Documentation](Archived-Documentation) |
 
@@ -26,7 +26,7 @@ matching track.
 
 ## 🧪 Pre-release — HA 2026.09 Development Branch
 
-The current development line lives on branch **`HA2026_09_dev`**, released as **`2.1.0-beta.1`**.
+The current development line lives on branch **`HA2026_09_dev`**, released as **`2.1.0-beta.2`**.
 
 **Read first → [HA 2026.09 Development Branch](HA-2026.09-Development-Branch)**
 
@@ -37,6 +37,8 @@ Highlights:
 * Ships its **own brand images** (`brand/`), so the integration has a proper icon without needing the
   brands repository.
 * Moves per-entry state to `entry.runtime_data`, and adds zone sub-devices linked to the hub.
+* Arms reliably again on panels that wait for the user code, with a new, translated
+  **Arm Sequence** option (`command_then_keypad` / `command_only`).
 * No Python dependency to install — the panel driver is bundled with the integration.
 
 **Engineering documentation (canonical, versioned in the repository)**
@@ -49,7 +51,7 @@ Highlights:
 
 **Links**
 
-* [Release notes — 2.1.0-beta.1](https://github.com/acdcnow/Crow-AAP-Alarm-System-for-Home-Assistant/releases/tag/2.1.0-beta.1)
+* [Release notes — 2.1.0-beta.2](https://github.com/acdcnow/Crow-AAP-Alarm-System-for-Home-Assistant/releases/tag/2.1.0-beta.2)
 * [CHANGELOG.md](https://github.com/acdcnow/Crow-AAP-Alarm-System-for-Home-Assistant/blob/HA2026_09_dev/CHANGELOG.md)
 * [README.md](https://github.com/acdcnow/Crow-AAP-Alarm-System-for-Home-Assistant/blob/HA2026_09_dev/README.md)
 * [Architectural Design Document (raw Markdown)](https://github.com/acdcnow/Crow-AAP-Alarm-System-for-Home-Assistant/blob/HA2026_09_dev/docs/ADD.md)
@@ -61,10 +63,10 @@ Highlights:
 
 1. HACS → **Crow/AAP Alarm IP Module** → ⋮ → **Redownload**.
 2. Enable **Show beta versions** if the pre-release is not listed.
-3. Install `2.1.0-beta.1` and restart Home Assistant.
+3. Install `2.1.0-beta.2` and restart Home Assistant.
 
 Manual installs: copy `custom_components/crowipmodule/` from the
-[release archive](https://github.com/acdcnow/Crow-AAP-Alarm-System-for-Home-Assistant/releases/tag/2.1.0-beta.1)
+[release archive](https://github.com/acdcnow/Crow-AAP-Alarm-System-for-Home-Assistant/releases/tag/2.1.0-beta.2)
 into `config/custom_components/`.
 
 ---
@@ -132,7 +134,8 @@ developed.
 | **"Unknown" on startup** | The panel is still dumping state. The integration re-broadcasts all state ~2 s after connecting. |
 | **Entities show Unavailable** | The TCP connection dropped. Availability is driven by the live connection state by design, so "Unavailable" always means "unknown", never "disarmed". |
 | **Status never updates** | Make sure the IP Module is configured to send ASCII messages. |
-| **Two panels collide** | Known limitation in `2.1.0-beta.1`: zone/sensor/output/button unique IDs are global, not per config entry. The alarm panel is already entry-scoped. |
+| **Arming does nothing** | The panel is waiting for your user code. Set **Arm Sequence** to *Command, then code + Enter* and make sure the area has a code. |
+| **Two panels collide** | Known limitation in the 2.1.x development line: zone/sensor/output/button unique IDs are global, not per config entry. The alarm panel is already entry-scoped. |
 
 Enable detailed logging:
 

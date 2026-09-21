@@ -1,7 +1,7 @@
 # Architectural Design Document (ADD)
 
 **Audience:** maintainers, contributors, reviewers
-**Applies to:** branch `HA2026_09_dev`, version `2.1.0-beta.1`
+**Applies to:** branch `HA2026_09_dev`, version `2.1.0-beta.2`
 
 > **Canonical file.** This page is a summary for the wiki. The full, versioned document lives in the
 > repository and is the source of truth:

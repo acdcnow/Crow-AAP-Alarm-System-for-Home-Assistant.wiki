@@ -154,21 +154,31 @@ def code_arm_required(self) -> bool:
 ```
 
 **2. The Arming Sequence**
-Crow alarms are particular. You cannot just send "Arm". You must send the command, *then* authentication.
+
+Crow alarms are particular, and there is no single "arm with code" command. Some panels arm on the
+bare command; others send `ARM ` / `STAY ` and then wait for the user code followed by Enter. `2.0.0`
+always followed up with the code, and `2.1.0-beta.2` makes that a per-entry choice — the
+`arm_sequence` option.
 
 ```python
-async def async_alarm_arm_away(self, code: str | None = None):
-    # Step 1: Send the Command "Arm Away"
-    self._controller.arm_away()
-    
-    # Step 2: Determine which code to use (User typed vs Configured)
-    code_to_use = str(code) if code else str(self._code)
-    
-    # Step 3: Send the Code as a keypad press
-    if code_to_use:
-        self._controller.send_keypress(code_to_use)
+async def _async_arm(self, *, stay: bool, code: str | None) -> None:
+    command = self._controller.arm_stay if stay else self._controller.arm_away
+    if self._arm_sequence == ARM_SEQUENCE_COMMAND_ONLY:
+        command()
+        return
+    command()
+
+    keypad_code = self._resolve_code(code)
+
+    if keypad_code:
+        self._controller.send_keypress(keypad_code)
 
 ```
+
+`send_keypress(code)` writes `KEYS <code>E`. The trailing `E` **is** the ENTER key, so that one line
+is the keypad equivalent of typing the code and pressing Enter — and it is byte-identical to what
+`disarm()` sends (`KEYS <code>E`, then `STATUS `). The panel decides from its current state, which is
+why the same sequence both finishes an arming and performs a disarm.
 
 ---
 

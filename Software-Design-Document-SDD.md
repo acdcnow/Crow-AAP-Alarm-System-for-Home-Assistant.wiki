@@ -1,7 +1,7 @@
 # Software Design Document (SDD)
 
 **Audience:** implementers
-**Applies to:** branch `HA2026_09_dev`, version `2.1.0-beta.1`
+**Applies to:** branch `HA2026_09_dev`, version `2.1.0-beta.2`
 
 > **Canonical file.** This page is a summary for the wiki. The full, versioned document lives in the
 > repository and is the source of truth:
@@ -46,6 +46,7 @@ A **Software Design Document** answers *how each part is built*. The
 | `number_of_areas` | `2` | max 2 |
 | `number_of_zones` | `7` | max 16 |
 | `number_of_outputs` | `2` | max 8, `0` allowed |
+| `arm_sequence` | `command_then_keypad` | `command_then_keypad` · `command_only` — see §3.6 |
 
 ### `entry.options`
 
@@ -167,13 +168,38 @@ Default polarity: mains/line/dialler/battery are `True` (healthy); tamper flags 
 `OO<n>` is a **toggle**, not "set on". The switch platform caches the last known state and guards its
 own calls so a repeated `turn_on` is a no-op, which prevents an accidental double-toggle.
 
+### 3.6 Arming sequence (`arm_sequence`)
+
+There is **no "arm with code" command**. Depending on the firmware and how the panel is programmed,
+either the bare `ARM ` / `STAY ` completes the arming, or the panel then waits for the user code
+followed by Enter. Both behaviours exist in the field, so the integration makes it a per-entry option:
+
+| `arm_sequence` | Wire sequence | Rationale |
+|---|---|---|
+| `command_then_keypad` (default) | `ARM ` (or `STAY `) then `KEYS <code>E` | The panel arms only once the code and Enter have been entered. Matches `2.0.0`. |
+| `command_only` | `ARM ` (or `STAY `) only | The panel arms immediately, and a following code press would be read as a disarm. |
+
+`send_keypress(code)` writes `KEYS <code>E`, where the trailing `E` is the ENTER key — so a single
+keypress line is the keypad equivalent of typing the code and pressing Enter. That line is
+**byte-identical** to the one `disarm()` sends, which is why the same wire format serves both "finish
+arming" and "disarm": the panel decides from its current state.
+
+`<code>` is the `code` argument when the caller supplies one, otherwise the area code from the area
+options. If `command_then_keypad` is selected but no code is available, the arm command is still sent
+and a warning is logged. **Disarming is always keypad style**, independent of `arm_sequence`; with no
+code available it logs an error and sends nothing.
+
+`arm_sequence` is rendered by a `SelectSelector` with `translation_key="arm_sequence"`, so its option
+labels live in the top-level `selector.arm_sequence.options` block of `strings.json` and all five
+translations rather than in the step's `data` section.
+
 ---
 
 ## 4. Entity reference
 
 | Platform | Class | `unique_id` | Device | Key state mapping |
 |---|---|---|---|---|
-| `alarm_control_panel` | `CrowAlarmPanel` | `{entry_id}_crow_area_{n}` | hub | `alarm→TRIGGERED`, `armed→ARMED_AWAY`, `stay_armed→ARMED_HOME`, exit delays `→ARMING`, `disarmed→DISARMED` |
+| `alarm_control_panel` | `CrowAlarmPanel` | `{entry_id}_crow_area_{n}` | hub | `alarm→TRIGGERED`, `armed→ARMED_AWAY`, `stay_armed→ARMED_HOME`, exit delays `→ARMING`, `disarmed→DISARMED`; arming follows `arm_sequence` (§3.6) |
 | `binary_sensor` | `CrowZoneSensor` | `crow_zone_{n}` | Windows / Doors / Sensors sub-device | `zone_state[n].status.open` |
 | `binary_sensor` | `CrowSystemStatusSensor` | `crow_sys_{key}` | hub | see below |
 | `sensor` | `CrowSystemSensor` | `crow_system_status_text` | hub | `ALARM` · `Armed Away` · `Armed Stay` · `Exit Delay` · `Stay Exit Delay` · `Power Failure` · `Low Battery` · `Ready` |
