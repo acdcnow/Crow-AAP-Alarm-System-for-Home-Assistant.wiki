@@ -1,3 +1,7 @@
+> **ARCHIVED - historical reference only.** This page documents a superseded version of the
+> integration and is no longer maintained. For current documentation see the
+> [Home page](Home) and the [HA 2026.09 Development Branch](HA-2026.09-Development-Branch) page.
+> Full index: [Archived Documentation](Archived-Documentation).
 Here is the comprehensive **Technical Design & Function Documentation** for the Crow/AAP IP Module Integration. This document serves as a reference for developers and advanced users to understand the internal architecture, design decisions, and function logic.
 
 ---

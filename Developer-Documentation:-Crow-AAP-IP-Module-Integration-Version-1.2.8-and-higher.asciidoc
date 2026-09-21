@@ -1,3 +1,4 @@
+**ARCHIVED - historical reference only.** This page documents a superseded version of the integration and is no longer maintained. For current documentation see https://github.com/acdcnow/Crow-AAP-Alarm-System-for-Home-Assistant/wiki/Home and https://github.com/acdcnow/Crow-AAP-Alarm-System-for-Home-Assistant/wiki/HA-2026.09-Development-Branch . Full index: https://github.com/acdcnow/Crow-AAP-Alarm-System-for-Home-Assistant/wiki/Archived-Documentation
 ---
 
 # Developer Documentation (v1.2.8)
